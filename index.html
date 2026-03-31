@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewLedger — Amazon Review Business Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --header-bg: #182B22;
+      --border: #E4E1D8;
+      --border-strong: #C9C5BB;
+      --text: #1C1917;
+      --text-muted: #78716C;
+      --text-subtle: #A8A29E;
+      --accent: #16A34A;
+      --accent-hover: #15803D;
+      --accent-light: #DCFCE7;
+      --accent-text: #14532D;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --amber-text: #92400E;
+      --red: #DC2626;
+      --red-light: #FEE2E2;
+      --red-text: #991B1B;
+      --blue-light: #DBEAFE;
+      --blue-text: #1E40AF;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--header-bg);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 30px; height: 30px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .logo-name {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      color: #FFF;
+      letter-spacing: -0.2px;
+    }
+    .logo-tag {
+      font-size: 11px;
+      color: rgba(255,255,255,0.32);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 400;
+    }
+    nav { display: flex; gap: 2px; }
+    .nav-btn {
+      background: none; border: none;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.12s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+    .nav-btn.active { background: rgba(255,255,255,0.11); color: #FFF; font-weight: 500; }
+    #match-pill {
+      display: none;
+      font-size: 11.5px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: rgba(22,163,74,0.22);
+      color: #6EE7A8;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* ── Layout ── */
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: block; animation: rise 0.16s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px;
+    }
+
+    /* ── Page title ── */
+    .page-title {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* ── Upload ── */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .upload-lbl { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .upload-hint { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .drop-zone {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .drop-zone:hover, .drop-zone.drag { border-color: var(--accent); background: #F0FFF4; }
+    .drop-zone.done { border-color: var(--accent); border-style: solid; background: #F0FFF4; }
+    .drop-icon { font-size: 26px; margin-bottom: 8px; }
+    .drop-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .drop-sub { font-size: 12px; color: var(--text-muted); }
+    input[type=file] { display: none; }
+
+    /* ── Stats bar ── */
+    .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .stats-cell {
+      padding: .9rem 1rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stats-cell:last-child { border-right: none; }
+    .stats-num { font-size: 20px; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+    .stats-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Tables ── */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left; padding: 8px 12px;
+      font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+      background: var(--bg); white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px; border-bottom: 1px solid var(--border);
+      font-size: 13px; vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #FAFAF7; }
+    .td-mono { font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .td-muted { color: var(--text-muted); }
+    .td-trunc { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; white-space: nowrap;
+    }
+    .b-green  { background: var(--accent-light); color: var(--accent-text); }
+    .b-amber  { background: var(--amber-light); color: var(--amber-text); }
+    .b-red    { background: var(--red-light); color: var(--red-text); }
+    .b-blue   { background: var(--blue-light); color: var(--blue-text); }
+    .b-gray   { background: #F3F2EF; color: #57534E; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 7px 14px; border-radius: var(--radius-sm);
+      cursor: pointer; font-size: 13px;
+      color: var(--text); font-family: 'Outfit', sans-serif;
+      transition: all 0.1s; text-decoration: none;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--accent); color: #FFF; border-color: transparent; font-weight: 500; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { border-color: transparent; background: none; }
+    .btn-ghost:hover { background: var(--bg); }
+
+    /* ── Filters ── */
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 99px; padding: 4px 12px; font-size: 12px;
+      cursor: pointer; color: var(--text-muted); font-family: 'Outfit', sans-serif;
+      transition: all 0.1s;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.on { background: var(--text); color: #FFF; border-color: transparent; }
+
+    /* ── Forms ── */
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+    .field input, .field select {
+      font-size: 13px; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+      background: var(--surface); color: var(--text);
+      font-family: 'Outfit', sans-serif; outline: none;
+      transition: border-color 0.14s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,163,74,0.08); }
+    select { cursor: pointer; }
+    .mini-sel {
+      font-size: 12px; border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 7px; background: var(--surface); color: var(--text);
+      font-family: 'Outfit', sans-serif; cursor: pointer; outline: none;
+    }
+    .mini-sel:focus { border-color: var(--accent); }
+
+    /* ── Metric cards ── */
+    .metric-grid { display: grid; gap: 12px; }
+    .m2 { grid-template-columns: 1fr 1fr; }
+    .m4 { grid-template-columns: repeat(4, 1fr); }
+    .m3 { grid-template-columns: repeat(3, 1fr); }
+    .metric {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .metric-lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .metric-val { font-size: 24px; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+    .metric-sub { font-size: 11px; color: var(--text-subtle); margin-top: 4px; }
+    .metric-green .metric-val { color: #15803D; }
+    .metric-red   .metric-val { color: #B91C1C; }
+
+    /* ── 3-col grid ── */
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+    /* ── Info/Warn boxes ── */
+    .info-box {
+      background: #EFF6FF; border: 1px solid #BFDBFE;
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      font-size: 13px; color: #1E40AF; line-height: 1.6;
+    }
+    .warn-box {
+      background: #FFFBEB; border: 1px solid #FDE68A;
+      border-radius: var(--radius-sm); padding: 12px 16px;
+      font-size: 13px; color: #78350F; line-height: 1.6;
+    }
+    .warn-box strong { color: #92400E; }
+
+    /* ── Sample data CTA ── */
+    .sample-cta {
+      text-align: center; padding: 1.25rem 0;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .sample-cta p { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+
+    /* ── Empty state ── */
+    .empty { text-align: center; padding: 3.5rem 1rem; color: var(--text-muted); }
+    .empty-icon { font-size: 36px; margin-bottom: 14px; }
+    .empty h3 { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+    .empty p { font-size: 13px; }
+
+    /* ── Income form ── */
+    .income-form {
+      display: grid;
+      grid-template-columns: 130px 1fr 180px 110px 1fr auto;
+      gap: 10px; align-items: flex-end;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 2rem 1rem;
+      font-size: 12px; color: var(--text-subtle);
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+    footer a { color: var(--text-muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    /* ── Utilities ── */
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: .5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+    .gap-1 { gap: .5rem; }
+    .flex { display: flex; }
+    .flex-center { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-end { display: flex; align-items: center; justify-content: flex-end; }
+    .gap-2 { gap: 10px; }
+    .text-right { text-align: right; }
+    .small { font-size: 12px; color: var(--text-muted); }
+
+    @media (max-width: 820px) {
+      .upload-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(3, 1fr); }
+      .three-col { grid-template-columns: 1fr; }
+      .metric-grid.m4 { grid-template-columns: 1fr 1fr; }
+      .income-form { grid-template-columns: 1fr 1fr; }
+      nav { display: none; }
+      .mobile-nav { display: flex !important; }
+      main { padding: 1rem 1rem 3rem; }
+    }
+    .mobile-nav {
+      display: none; gap: 4px;
+      padding: 10px 1rem 0; flex-wrap: wrap;
+    }
+    .mobile-nav .nav-btn {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 99px;
+    }
+    .mobile-nav .nav-btn.active { background: var(--text); color: #FFF; border-color: transparent; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">📒</div>
+    <div>
+      <div class="logo-name">ReviewLedger</div>
+      <div class="logo-tag">Amazon review business tracker</div>
+    </div>
+  </a>
+  <nav id="main-nav">
+    <button class="nav-btn active" onclick="go('import')"   id="nb-import">Import</button>
+    <button class="nav-btn"        onclick="go('expenses')" id="nb-expenses">Expenses</button>
+    <button class="nav-btn"        onclick="go('income')"   id="nb-income">Review income</button>
+    <button class="nav-btn"        onclick="go('tax')"      id="nb-tax">Tax report</button>
+  </nav>
+  <div id="match-pill"></div>
+</header>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="nav-btn active" onclick="go('import')"   id="mn-import">Import</button>
+  <button class="nav-btn"        onclick="go('expenses')" id="mn-expenses">Expenses</button>
+  <button class="nav-btn"        onclick="go('income')"   id="mn-income">Income</button>
+  <button class="nav-btn"        onclick="go('tax')"      id="mn-tax">Tax report</button>
+</div>
+
+<main>
+
+  <!-- ════════════════ IMPORT ════════════════ -->
+  <div class="panel active" id="pn-import">
+    <div class="mb-3">
+      <div class="page-title">Import your data</div>
+      <div class="page-sub">Upload your Amazon Business order export and credit card statement to get started.</div>
+    </div>
+
+    <div class="upload-grid mb-3">
+      <!-- Amazon upload -->
+      <div>
+        <div class="upload-lbl">Amazon Business order history</div>
+        <div class="upload-hint">Business account → Reports → Order History → Download CSV &nbsp;·&nbsp; Multi-item orders grouped automatically</div>
+        <label for="f-amz">
+          <div class="drop-zone" id="dz-amz"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="event.preventDefault();this.classList.remove('drag');handleFile(event.dataTransfer.files[0],'amz')">
+            <div class="drop-icon" id="di-amz">📦</div>
+            <div class="drop-title" id="dt-amz">Drop CSV or click to upload</div>
+            <div class="drop-sub">Amazon Business · Items report</div>
+          </div>
+        </label>
+        <input type="file" id="f-amz" accept=".csv" onchange="handleFile(this.files[0],'amz')">
+      </div>
+
+      <!-- CC upload -->
+      <div>
+        <div class="upload-lbl">Credit card statement</div>
+        <div class="upload-hint">Auto-detects Chase, Amex, Capital One, Bank of America, Discover, or generic CSV format</div>
+        <label for="f-cc">
+          <div class="drop-zone" id="dz-cc"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="event.preventDefault();this.classList.remove('drag');handleFile(event.dataTransfer.files[0],'cc')">
+            <div class="drop-icon" id="di-cc">💳</div>
+            <div class="drop-title" id="dt-cc">Drop CSV or click to upload</div>
+            <div class="drop-sub" id="ds-cc">Chase · Amex · Capital One · BofA · Discover</div>
+          </div>
+        </label>
+        <input type="file" id="f-cc" accept=".csv" onchange="handleFile(this.files[0],'cc')">
+      </div>
+    </div>
+
+    <div class="sample-cta mb-3">
+      <p>No files yet? Try the app with realistic sample data.</p>
+      <button class="btn btn-primary" onclick="loadSample()">Load sample data →</button>
+    </div>
+
+    <!-- Stats card (hidden until data loaded) -->
+    <div class="card" id="stats-card" style="display:none;">
+      <div class="stats-bar" id="stats-bar">
+        <div class="stats-cell"><div class="stats-num" id="s-orders">0</div><div class="stats-lbl">Amazon orders</div></div>
+        <div class="stats-cell"><div class="stats-num" id="s-cc">0</div><div class="stats-lbl">CC transactions</div></div>
+        <div class="stats-cell"><div class="stats-num" id="s-matched">0</div><div class="stats-lbl">Matched</div></div>
+        <div class="stats-cell"><div class="stats-num" id="s-spend">$0</div><div class="stats-lbl">Total spend</div></div>
+        <div class="stats-cell"><div class="stats-num" id="s-fmt">—</div><div class="stats-lbl">CC format detected</div></div>
+      </div>
+      <div class="flex-between" style="padding:12px 1.25rem; border-top:1px solid var(--border);">
+        <div class="small">Flag each expense, then log your review income for the full tax picture.</div>
+        <button class="btn btn-primary btn-sm" onclick="go('expenses')">Review expenses →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ EXPENSES ════════════════ -->
+  <div class="panel" id="pn-expenses">
+    <div class="panel-head">
+      <div>
+        <div class="page-title">Expenses</div>
+        <div class="page-sub">Flag each purchase: deductible business expense, reimbursed, or personal.</div>
+      </div>
+      <div class="flex-center gap-2">
+        <div class="small" id="exp-summary"></div>
+        <button class="btn btn-sm" onclick="exportExpenses()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:8px;">
+      <div class="chips" id="exp-chips">
+        <button class="chip on"  onclick="setFilter('all',this)">All</button>
+        <button class="chip"     onclick="setFilter('business',this)">Business expense</button>
+        <button class="chip"     onclick="setFilter('reimbursed',this)">Reimbursed</button>
+        <button class="chip"     onclick="setFilter('personal',this)">Personal</button>
+        <button class="chip"     onclick="setFilter('unmatched',this)">Unmatched</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order date</th>
+              <th>Product(s)</th>
+              <th>Order ID</th>
+              <th class="text-right">Amount</th>
+              <th>CC match</th>
+              <th>Confidence</th>
+              <th>Category</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="exp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="small mt-1">
+      <strong>Business expense</strong> = purchased for reviews, deductible &nbsp;·&nbsp;
+      <strong>Reimbursed</strong> = purchased and repaid, not deductible &nbsp;·&nbsp;
+      <strong>Personal</strong> = not review-related
+    </div>
+  </div>
+
+  <!-- ════════════════ INCOME ════════════════ -->
+  <div class="panel" id="pn-income">
+    <div class="panel-head">
+      <div>
+        <div class="page-title">Review income</div>
+        <div class="page-sub">Log gift cards, cash payments, and free products (by fair market value) received for reviews.</div>
+      </div>
+    </div>
+
+    <!-- Add income form -->
+    <div class="card mb-3">
+      <div style="padding:1.25rem;">
+        <div style="font-size:13px;font-weight:500;margin-bottom:12px;">Log an income entry</div>
+        <div class="income-form" id="income-form">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="inc-date">
+          </div>
+          <div class="field">
+            <label>Source / platform</label>
+            <input type="text" id="inc-src" placeholder="e.g. Rebaid, Tomoson, direct">
+          </div>
+          <div class="field">
+            <label>Payment type</label>
+            <select id="inc-type">
+              <option>Amazon Gift Card</option>
+              <option>Cash / PayPal / Venmo</option>
+              <option>Free product (FMV)</option>
+              <option>Partial refund</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Amount ($)</label>
+            <input type="number" id="inc-amt" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div class="field">
+            <label>Notes / ASIN</label>
+            <input type="text" id="inc-notes" placeholder="Optional">
+          </div>
+          <div style="padding-bottom:1px;">
+            <button class="btn btn-primary" onclick="addIncome()" style="white-space:nowrap;height:37px;">+ Add entry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Income metrics -->
+    <div class="metric-grid m3 mb-3">
+      <div class="metric metric-green">
+        <div class="metric-lbl">Total review income</div>
+        <div class="metric-val" id="inc-total">$0.00</div>
+        <div class="metric-sub">All income sources combined</div>
+      </div>
+      <div class="metric">
+        <div class="metric-lbl">Gift cards &amp; cash</div>
+        <div class="metric-val" id="inc-cash">$0.00</div>
+        <div class="metric-sub">Monetary compensation</div>
+      </div>
+      <div class="metric">
+        <div class="metric-lbl">Free products (FMV)</div>
+        <div class="metric-val" id="inc-fmv">$0.00</div>
+        <div class="metric-sub">Fair market value of items received</div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Source</th><th>Type</th><th>Notes</th><th class="text-right">Amount</th><th></th></tr>
+          </thead>
+          <tbody id="inc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="small">Income entries are saved in your browser and persist between sessions.</div>
+  </div>
+
+  <!-- ════════════════ TAX REPORT ════════════════ -->
+  <div class="panel" id="pn-tax">
+    <div class="panel-head">
+      <div>
+        <div class="page-title">Tax report</div>
+        <div class="page-sub">Schedule C summary · estimated only — not professional tax advice</div>
+      </div>
+      <div class="flex-center gap-2">
+        <button class="btn btn-sm" onclick="exportExpenses()">Export expenses</button>
+        <button class="btn btn-primary btn-sm" onclick="exportTax()">Export tax summary</button>
+      </div>
+    </div>
+
+    <!-- Key metrics -->
+    <div class="metric-grid m2 mb-3">
+      <div class="metric metric-green">
+        <div class="metric-lbl">Gross review income</div>
+        <div class="metric-val" id="tx-income">$0.00</div>
+        <div class="metric-sub">All income logged on the Income tab</div>
+      </div>
+      <div class="metric metric-red">
+        <div class="metric-lbl">Business expenses (deductible)</div>
+        <div class="metric-val" id="tx-exp">$0.00</div>
+        <div class="metric-sub">Purchases flagged as "Business expense"</div>
+      </div>
+      <div class="metric">
+        <div class="metric-lbl">Reimbursed purchases</div>
+        <div class="metric-val" id="tx-reimb">$0.00</div>
+        <div class="metric-sub">Bought and repaid — not a deduction</div>
+      </div>
+      <div class="metric" id="net-metric">
+        <div class="metric-lbl">Estimated Schedule C net profit / loss</div>
+        <div class="metric-val" id="tx-net">$0.00</div>
+        <div class="metric-sub">Gross income minus business expenses</div>
+      </div>
+    </div>
+
+    <!-- Three-column breakdown -->
+    <div class="three-col mb-3">
+      <div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:8px;">By quarter</div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Quarter</th><th class="text-right">Expenses</th><th class="text-right">Income</th></tr></thead>
+            <tbody id="tx-q"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Expenses by category</div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Category</th><th class="text-right">Orders</th><th class="text-right">Total</th></tr></thead>
+            <tbody id="tx-cat"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Income by type</div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Type</th><th class="text-right">Entries</th><th class="text-right">Total</th></tr></thead>
+            <tbody id="tx-inc"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <strong>Tax disclaimer:</strong> This summary is for informational purposes only and is not professional tax advice. Consult a qualified CPA or tax professional. Generally, gift cards, cash, and free products received for reviews are taxable income. Products purchased specifically for reviews that were not reimbursed may be deductible as business expenses on Schedule C.
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>ReviewLedger &nbsp;·&nbsp; Built for Amazon product review businesses &nbsp;·&nbsp;
+  All data stays in your browser — nothing is sent to any server.</p>
+</footer>
+
+<script>
+/* ── Constants ── */
+const CATS = ['Electronics','Office Supplies','Home & Kitchen','Books','Clothing','Health & Beauty','Sports & Outdoors','Tools','Other'];
+const STATUS = { business:'Business expense', reimbursed:'Reimbursed', personal:'Personal' };
+const CONF_BADGE = {
+  high:   ['b-green',  'Order ID'],
+  medium: ['b-amber',  'Amount + date'],
+  low:    ['b-amber',  'Amount only'],
+  none:   ['b-gray',   'No CC match']
+};
+
+/* ── State ── */
+const S = {
+  amazon: [], cc: [], matches: [], unmatchedA: [], unmatchedCC: [],
+  income: [], filter: 'all', ccFmt: ''
+};
+
+/* ── Tab routing ── */
+function go(t) {
+  ['import','expenses','income','tax'].forEach(id => {
+    document.getElementById('pn-'+id).classList.toggle('active', id===t);
+    ['nb-','mn-'].forEach(p => {
+      const el = document.getElementById(p+id);
+      if(el) el.classList.toggle('active', id===t);
+    });
+  });
+  if(t==='expenses') renderExpenses();
+  if(t==='income')   renderIncome();
+  if(t==='tax')      renderTax();
+}
+
+/* ── CSV Parser ── */
+function parseCSVLine(line) {
+  const r=[]; let cur='', q=false;
+  for(const c of line) {
+    if(c==='"') { q=!q; }
+    else if(c===','&&!q) { r.push(cur); cur=''; }
+    else cur+=c;
+  }
+  r.push(cur); return r;
+}
+function parseCSV(text) {
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.length<2) return [];
+  const hdrs=parseCSVLine(lines[0]).map(h=>h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).filter(l=>l.trim()).map((l,i) => {
+    const vals=parseCSVLine(l);
+    const row={_id:i};
+    hdrs.forEach((h,j) => row[h]=(vals[j]||'').trim().replace(/^"|"$/g,''));
+    return row;
+  });
+}
+
+/* ── Amazon Business Normalizer ── */
+function normAmazon(rows) {
+  const map={};
+  rows.forEach(r => {
+    const oid=(r['Order ID']||r['order id']||r['OrderId']||r['order_id']||'').trim();
+    if(!oid) return;
+    const title=(r['Product Name']||r['product name']||r['Title']||r['title']||'').trim();
+    const sub   = parseFloat((r['Shipment Item Subtotal']||'0').replace(/[$,]/g,''))||0;
+    const unitP = parseFloat((r['Unit Price']||r['unit price']||'0').replace(/[$,]/g,''))||0;
+    const qty   = parseInt(r['Quantity']||r['quantity']||'1')||1;
+    const owed  = parseFloat((r['Total Owed']||r['total owed']||'0').replace(/[$,]/g,''))||0;
+    const lineAmt = sub || (unitP*qty) || 0;
+    if(!map[oid]) {
+      map[oid]={
+        orderId:oid,
+        date:(r['Order Date']||r['order date']||r['Date']||'').trim(),
+        titles:[], amount:0, itemCount:0, category:'Other', status:'business',
+        _id:Object.keys(map).length, _firstOwed:owed
+      };
+    }
+    if(title) map[oid].titles.push(title);
+    map[oid].amount += lineAmt;
+    map[oid].itemCount++;
+    if(!map[oid].category||map[oid].category==='Other') map[oid].category=guessCategory(title);
+  });
+  return Object.values(map).map((o,i) => {
+    if(o.amount===0) o.amount=o._firstOwed; // fallback: use total owed from first row
+    o.title = o.titles.length===0?'Unknown product':
+              o.titles.length===1?o.titles[0]:
+              o.titles[0]+' (+' +(o.titles.length-1)+ ' more item'+(o.titles.length>2?'s':'')+')';
+    o._id=i; return o;
+  }).filter(o=>o.amount>0||o.orderId);
+}
+
+function guessCategory(n='') {
+  n=n.toLowerCase();
+  if(/keyboard|mouse|headphone|monitor|cable|usb|hdmi|laptop|phone|tablet|camera|webcam|mic|speaker|ring.?light|charger|battery|earb|led|bluetooth/.test(n)) return 'Electronics';
+  if(/notebook|pen|pencil|stapl|folder|binder|paper|printer|desk|organiz|office|stamp|label/.test(n)) return 'Office Supplies';
+  if(/book|novel|guide|manual|journal/.test(n)) return 'Books';
+  if(/shirt|pants|shoes|jacket|dress|hat|sock|cloth|apparel|hoodie/.test(n)) return 'Clothing';
+  if(/vitamin|supplement|protein|health|beauty|skincare|lotion|shampoo|serum|soap/.test(n)) return 'Health & Beauty';
+  if(/kettle|pot|pan|knife|cutting|blender|coffee|mug|kitchen|cook|bowl|utensil/.test(n)) return 'Home & Kitchen';
+  if(/yoga|dumbbell|fitness|sport|outdoor|bike|hike|gym|resistance/.test(n)) return 'Sports & Outdoors';
+  if(/drill|wrench|hammer|tool|screw|tape|saw|level/.test(n)) return 'Tools';
+  return 'Other';
+}
+
+/* ── CC Format Detection ── */
+function detectFmt(rows) {
+  const hdrs=Object.keys(rows[0]||{}).map(h=>h.toLowerCase().trim());
+  if(hdrs.some(h=>h.includes('appears on your statement'))) return 'amex';
+  if(hdrs.includes('debit')&&hdrs.some(h=>h.includes('card no'))) return 'capital_one';
+  if(hdrs.includes('reference number')&&hdrs.includes('payee')) return 'bofa';
+  if(hdrs.some(h=>h.includes('trans. date'))) return 'discover';
+  if(hdrs.includes('transaction date')&&hdrs.includes('post date')&&hdrs.includes('type')) return 'chase';
+  return 'generic';
+}
+const FMT_NAMES={chase:'Chase',amex:'Amex',capital_one:'Capital One',bofa:'Bank of America',discover:'Discover',generic:'Generic'};
+
+function normCC(rows, fmt) {
+  return rows.map((r,i) => {
+    let date='', desc='', amount=0;
+    if(fmt==='chase') {
+      date=r['Transaction Date']; desc=r['Description'];
+      amount=Math.abs(parseFloat((r['Amount']||'0').replace(/[$,]/g,''))||0);
+    } else if(fmt==='amex') {
+      date=r['Date']; desc=r['Description']||r['Appears On Your Statement As']||'';
+      amount=Math.abs(parseFloat((r['Amount']||'0').replace(/[$,]/g,''))||0);
+    } else if(fmt==='capital_one') {
+      date=r['Transaction Date']||r['Posted Date'];
+      desc=r['Details']||r['Description']||r['Merchant']||'';
+      amount=(parseFloat((r['Debit']||'0').replace(/[$,]/g,''))||0)||(parseFloat((r['Credit']||'0').replace(/[$,]/g,''))||0);
+    } else if(fmt==='bofa') {
+      date=r['Posted Date']||r['Date']; desc=r['Payee']||r['Description']||'';
+      amount=Math.abs(parseFloat((r['Amount']||'0').replace(/[$,]/g,''))||0);
+    } else if(fmt==='discover') {
+      date=r['Trans. Date']||r['Trans Date']||r['Date'];
+      desc=r['Description']||'';
+      amount=Math.abs(parseFloat((r['Amount']||'0').replace(/[$,]/g,''))||0);
+    } else {
+      const v=Object.values(r);
+      date=r['Date']||r['Transaction Date']||r['Trans Date']||v[0]||'';
+      desc=r['Description']||r['Merchant']||r['Payee']||r['Memo']||v[1]||'';
+      amount=Math.abs(parseFloat((r['Amount']||r['Debit']||r['Credit']||v[2]||'0').replace(/[$,]/g,''))||0);
+    }
+    return {_id:i,date:date.trim(),description:desc.trim(),amount};
+  }).filter(r=>r.amount>0);
+}
+
+/* ── Matching Engine ── */
+function runMatch() {
+  const mA=new Set(), mC=new Set(), matches=[];
+  // Pass 1: Order ID fragment in CC description
+  for(const o of S.amazon) {
+    const oidClean=o.orderId.replace(/-/g,'');
+    const parts=o.orderId.split('-');
+    for(const c of S.cc) {
+      if(mC.has(c._id)) continue;
+      const d=c.description.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+      if(d.includes(oidClean.toUpperCase())||c.description.includes(o.orderId)||(parts[1]&&d.includes(parts[1].toUpperCase()))) {
+        matches.push({amazon:o,cc:c,confidence:'high',matchType:'Order ID'});
+        mC.add(c._id); mA.add(o._id); break;
+      }
+    }
+  }
+  // Pass 2: Amount + date
+  for(const o of S.amazon) {
+    if(mA.has(o._id)) continue;
+    const od=new Date(o.date);
+    for(const c of S.cc) {
+      if(mC.has(c._id)) continue;
+      const cd=new Date(c.date);
+      const days=Math.abs((cd-od)/86400000);
+      if(Math.abs(o.amount-c.amount)<0.02&&days<=7) {
+        matches.push({amazon:o,cc:c,confidence:days<=2?'high':'medium',matchType:'Amount + date'});
+        mC.add(c._id); mA.add(o._id); break;
+      }
+    }
+  }
+  // Pass 3: Amount only
+  for(const o of S.amazon) {
+    if(mA.has(o._id)) continue;
+    for(const c of S.cc) {
+      if(mC.has(c._id)) continue;
+      if(Math.abs(o.amount-c.amount)<0.02) {
+        matches.push({amazon:o,cc:c,confidence:'low',matchType:'Amount only'});
+        mC.add(c._id); mA.add(o._id); break;
+      }
+    }
+  }
+  S.matches=matches;
+  S.unmatchedA=S.amazon.filter(o=>!mA.has(o._id));
+  S.unmatchedCC=S.cc.filter(c=>!mC.has(c._id));
+  renderStats();
+  renderExpenses();
+  renderTax();
+}
+
+/* ── Stats ── */
+function renderStats() {
+  const tot=S.amazon.reduce((s,o)=>s+o.amount,0);
+  document.getElementById('s-orders').textContent=S.amazon.length;
+  document.getElementById('s-cc').textContent=S.cc.length;
+  document.getElementById('s-matched').textContent=S.matches.length;
+  document.getElementById('s-spend').textContent='$'+tot.toFixed(2);
+  document.getElementById('s-fmt').textContent=S.ccFmt||'—';
+  document.getElementById('stats-card').style.display=S.amazon.length?'':'none';
+  document.getElementById('nb-expenses').textContent='Expenses ('+(S.matches.length+S.unmatchedA.length)+')';
+  const mn=document.getElementById('mn-expenses');
+  if(mn) mn.textContent='Expenses ('+(S.matches.length+S.unmatchedA.length)+')';
+  const pill=document.getElementById('match-pill');
+  if(S.amazon.length) {
+    const pct=Math.round(S.matches.length/S.amazon.length*100);
+    pill.textContent=pct+'% matched';
+    pill.style.display='';
+  } else pill.style.display='none';
+}
+
+/* ── Expenses ── */
+let curFilter='all';
+function setFilter(f,btn) {
+  curFilter=f;
+  document.querySelectorAll('#exp-chips .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderExpenses();
+}
+function renderExpenses() {
+  const allRows=[
+    ...S.matches.map(m=>({...m.amazon,cc:m.cc,confidence:m.confidence,matchType:m.matchType,isMatch:true})),
+    ...S.unmatchedA.map(o=>({...o,cc:null,confidence:'none',matchType:'No CC match',isMatch:false}))
+  ];
+  const biz=allRows.filter(r=>r.status==='business').reduce((s,r)=>s+r.amount,0);
+  const rei=allRows.filter(r=>r.status==='reimbursed').reduce((s,r)=>s+r.amount,0);
+  const per=allRows.filter(r=>r.status==='personal').reduce((s,r)=>s+r.amount,0);
+  document.getElementById('exp-summary').textContent=
+    'Business $'+biz.toFixed(2)+' · Reimbursed $'+rei.toFixed(2)+' · Personal $'+per.toFixed(2);
+
+  const rows=curFilter==='all'?allRows:curFilter==='unmatched'?allRows.filter(r=>!r.isMatch):allRows.filter(r=>r.status===curFilter);
+  const tbody=document.getElementById('exp-tbody');
+  if(!rows.length) {
+    tbody.innerHTML='<tr><td colspan="8"><div class="empty"><div class="empty-icon">'+(S.amazon.length?'🔍':'📂')+'</div><h3>'+(S.amazon.length?'No rows match this filter':'No data imported yet')+'</h3><p>'+(S.amazon.length?'Try a different filter or check your imports.':'Import your Amazon Business CSV to get started.')+'</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=rows.map(r => {
+    const ccDesc=r.cc?r.cc.description:'—';
+    const [bClass,bText]=CONF_BADGE[r.confidence]||CONF_BADGE.none;
+    const catOpts=CATS.map(c=>`<option value="${c}"${r.category===c?' selected':''}>${c}</option>`).join('');
+    const stOpts=[['business','Business expense'],['reimbursed','Reimbursed'],['personal','Personal']]
+      .map(([v,l])=>`<option value="${v}"${r.status===v?' selected':''}>${l}</option>`).join('');
+    return `<tr>
+      <td class="td-mono" style="font-size:12px;">${r.date}</td>
+      <td class="td-trunc" title="${escHtml(r.title)}" style="max-width:190px;">${escHtml(r.title)}</td>
+      <td class="td-mono td-muted" style="font-size:11px;">${r.orderId}</td>
+      <td class="td-mono text-right">$${r.amount.toFixed(2)}</td>
+      <td class="td-trunc td-muted" title="${escHtml(ccDesc)}" style="max-width:160px;font-size:12px;">${escHtml(ccDesc)}</td>
+      <td><span class="badge ${bClass}">${bText}</span></td>
+      <td><select class="mini-sel" onchange="setOrderProp('${r.orderId}','category',this.value)">${catOpts}</select></td>
+      <td><select class="mini-sel" onchange="setOrderProp('${r.orderId}','status',this.value)">${stOpts}</select></td>
+    </tr>`;
+  }).join('');
+}
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function findOrder(oid){ return S.amazon.find(o=>o.orderId===oid); }
+function setOrderProp(oid,prop,val){
+  const o=findOrder(oid); if(o) o[prop]=val;
+  const biz=S.amazon.filter(r=>r.status==='business').reduce((s,r)=>s+r.amount,0);
+  const rei=S.amazon.filter(r=>r.status==='reimbursed').reduce((s,r)=>s+r.amount,0);
+  const per=S.amazon.filter(r=>r.status==='personal').reduce((s,r)=>s+r.amount,0);
+  document.getElementById('exp-summary').textContent='Business $'+biz.toFixed(2)+' · Reimbursed $'+rei.toFixed(2)+' · Personal $'+per.toFixed(2);
+  renderTax();
+}
+
+/* ── Income ── */
+function loadIncome(){
+  try { S.income=JSON.parse(localStorage.getItem('rl_income')||'[]'); } catch(e){ S.income=[]; }
+  renderIncome();
+}
+function saveIncome(){
+  try { localStorage.setItem('rl_income',JSON.stringify(S.income)); } catch(e){}
+}
+function addIncome(){
+  const date=document.getElementById('inc-date').value;
+  const src=document.getElementById('inc-src').value.trim();
+  const type=document.getElementById('inc-type').value;
+  const amt=parseFloat(document.getElementById('inc-amt').value)||0;
+  const notes=document.getElementById('inc-notes').value.trim();
+  if(!date||!amt){ alert('Date and amount are required.'); return; }
+  S.income.push({id:Date.now().toString(),date,source:src||'Unknown',type,amount:amt,notes});
+  S.income.sort((a,b)=>b.date.localeCompare(a.date));
+  saveIncome();
+  document.getElementById('inc-amt').value='';
+  document.getElementById('inc-notes').value='';
+  renderIncome(); renderTax();
+}
+function removeIncome(id){
+  S.income=S.income.filter(e=>e.id!==id);
+  saveIncome(); renderIncome(); renderTax();
+}
+function renderIncome(){
+  const total=S.income.reduce((s,e)=>s+e.amount,0);
+  const cash=S.income.filter(e=>e.type!=='Free product (FMV)').reduce((s,e)=>s+e.amount,0);
+  const fmv=S.income.filter(e=>e.type==='Free product (FMV)').reduce((s,e)=>s+e.amount,0);
+  document.getElementById('inc-total').textContent='$'+total.toFixed(2);
+  document.getElementById('inc-cash').textContent='$'+cash.toFixed(2);
+  document.getElementById('inc-fmv').textContent='$'+fmv.toFixed(2);
+  const tbody=document.getElementById('inc-tbody');
+  if(!S.income.length){
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">💰</div><h3>No income logged yet</h3><p>Add your first entry using the form above.</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=S.income.map(e=>`<tr>
+    <td class="td-mono" style="font-size:12px;">${e.date}</td>
+    <td>${escHtml(e.source)}</td>
+    <td><span class="badge b-blue">${e.type}</span></td>
+    <td class="td-muted" style="font-size:12px;">${escHtml(e.notes)||'—'}</td>
+    <td class="td-mono text-right">$${e.amount.toFixed(2)}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="removeIncome('${e.id}')" style="color:var(--text-subtle);" title="Remove">✕</button></td>
+  </tr>`).join('');
+}
+
+/* ── Tax Report ── */
+function renderTax(){
+  const allExp=[...S.matches.map(m=>m.amazon),...S.unmatchedA];
+  const bizAmt =allExp.filter(o=>o.status==='business').reduce((s,o)=>s+o.amount,0);
+  const reimbAmt=allExp.filter(o=>o.status==='reimbursed').reduce((s,o)=>s+o.amount,0);
+  const incTotal=S.income.reduce((s,e)=>s+e.amount,0);
+  const net=incTotal-bizAmt;
+
+  document.getElementById('tx-income').textContent='$'+incTotal.toFixed(2);
+  document.getElementById('tx-exp').textContent='$'+bizAmt.toFixed(2);
+  document.getElementById('tx-reimb').textContent='$'+reimbAmt.toFixed(2);
+  const netEl=document.getElementById('tx-net');
+  netEl.textContent=(net<0?'-$':'+$')+Math.abs(net).toFixed(2);
+  netEl.style.color=net>=0?'var(--accent-hover)':'var(--red)';
+  document.getElementById('net-metric').className='metric '+(net>=0?'metric-green':'metric-red');
+
+  // By quarter
+  const qmap={};
+  allExp.filter(o=>o.status==='business').forEach(o=>{
+    const d=new Date(o.date); if(isNaN(d)) return;
+    const k='Q'+(Math.floor(d.getMonth()/3)+1)+' '+d.getFullYear();
+    if(!qmap[k]) qmap[k]={exp:0,inc:0};
+    qmap[k].exp+=o.amount;
+  });
+  S.income.forEach(e=>{
+    const d=new Date(e.date); if(isNaN(d)) return;
+    const k='Q'+(Math.floor(d.getMonth()/3)+1)+' '+d.getFullYear();
+    if(!qmap[k]) qmap[k]={exp:0,inc:0};
+    qmap[k].inc+=e.amount;
+  });
+  const qrows=Object.entries(qmap).sort((a,b)=>a[0].localeCompare(b[0]));
+  document.getElementById('tx-q').innerHTML=qrows.length
+    ? qrows.map(([k,v])=>`<tr><td>${k}</td><td class="td-mono text-right" style="color:var(--red);">$${v.exp.toFixed(2)}</td><td class="td-mono text-right" style="color:var(--accent);">$${v.inc.toFixed(2)}</td></tr>`).join('')
+    : empty3('No data yet');
+
+  // By category
+  const cmap={};
+  allExp.filter(o=>o.status==='business').forEach(o=>{
+    const k=o.category||'Other';
+    if(!cmap[k]) cmap[k]={n:0,t:0};
+    cmap[k].n++; cmap[k].t+=o.amount;
+  });
+  const crows=Object.entries(cmap).sort((a,b)=>b[1].t-a[1].t);
+  document.getElementById('tx-cat').innerHTML=crows.length
+    ? crows.map(([k,v])=>`<tr><td>${k}</td><td class="td-mono text-right">${v.n}</td><td class="td-mono text-right">$${v.t.toFixed(2)}</td></tr>`).join('')
+    : empty3('No business expenses');
+
+  // Income by type
+  const imap={};
+  S.income.forEach(e=>{
+    if(!imap[e.type]) imap[e.type]={n:0,t:0};
+    imap[e.type].n++; imap[e.type].t+=e.amount;
+  });
+  const irows=Object.entries(imap).sort((a,b)=>b[1].t-a[1].t);
+  document.getElementById('tx-inc').innerHTML=irows.length
+    ? irows.map(([k,v])=>`<tr><td style="font-size:12px;">${k}</td><td class="td-mono text-right">${v.n}</td><td class="td-mono text-right" style="color:var(--accent);">$${v.t.toFixed(2)}</td></tr>`).join('')
+    : empty3('No income logged');
+}
+function empty3(msg){ return `<tr><td colspan="3" style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:13px;">${msg}</td></tr>`; }
+
+/* ── File handling ── */
+function handleFile(file, type){
+  if(!file) return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    if(type==='amz'){
+      const rows=parseCSV(e.target.result);
+      S.amazon=normAmazon(rows);
+      S.amazon.forEach(o=>{ if(!o.status) o.status='business'; });
+      setDropDone('dz-amz','di-amz','dt-amz',file.name+' — '+S.amazon.length+' orders');
+      if(S.cc.length) runMatch(); else renderStats();
+    } else {
+      const rows=parseCSV(e.target.result);
+      const fmt=detectFmt(rows);
+      S.ccFmt=FMT_NAMES[fmt]||'Generic';
+      S.cc=normCC(rows,fmt);
+      setDropDone('dz-cc','di-cc','dt-cc',file.name+' — '+S.cc.length+' transactions');
+      document.getElementById('ds-cc').textContent='Detected format: '+S.ccFmt;
+      if(S.amazon.length) runMatch(); else renderStats();
+    }
+  };
+  rd.readAsText(file);
+}
+function setDropDone(zoneId,iconId,titleId,text){
+  document.getElementById(zoneId).classList.add('done');
+  document.getElementById(iconId).textContent='✅';
+  document.getElementById(titleId).textContent=text;
+}
+
+/* ── Sample data ── */
+function loadSample(){
+  const amzCSV=`Order ID,Order Date,Purchase Order Number,Currency,Unit Price,Unit Price Tax,Shipping Charge,Total Discounts,Total Owed,Shipment Item Subtotal,Shipment Item Subtotal Tax,ASIN,Product Condition,Quantity,Payment Instrument Type,Order Status,Shipment Status,Ship Date,Shipping Option,Shipping Address,Billing Address,Carrier Name & Tracking Number,Product Name
+112-3456789-0123456,01/15/2024,,USD,45.99,3.68,0.00,0.00,49.67,45.99,3.68,B08N5WRWNW,new,1,Visa ending in 4242,Shipped,Delivered,01/17/2024,FREE Shipping,,,,Wireless Bluetooth Headphones Sony WH-1000XM4
+112-3456789-0234567,01/18/2024,,USD,32.99,2.64,0.00,0.00,35.63,32.99,2.64,B07XV9NQSJ,new,1,Visa ending in 4242,Shipped,Delivered,01/20/2024,FREE Shipping,,,,Anker USB-C Hub 7-in-1 Multiport Adapter
+112-3456789-0234567,01/18/2024,,USD,12.99,1.04,0.00,0.00,14.03,12.99,1.04,B08XYZ1234,new,1,Visa ending in 4242,Shipped,Delivered,01/20/2024,FREE Shipping,,,,WHOOSH! Screen Cleaning Microfiber Cloths 6-Pack
+112-3456789-0345678,02/01/2024,,USD,24.99,2.00,0.00,0.00,26.99,24.99,2.00,B07W5QVL4N,new,1,Visa ending in 4242,Shipped,Delivered,02/03/2024,FREE Shipping,,,,Bamboo Desk Organizer Set with Drawer
+112-3456789-0456789,02/14/2024,,USD,89.99,7.20,0.00,0.00,97.19,89.99,7.20,B08CXXTYZ4,new,1,Visa ending in 4242,Shipped,Delivered,02/16/2024,FREE Shipping,,,,Keychron K2 Wireless Mechanical Keyboard
+112-3456789-0567890,03/03/2024,,USD,44.95,3.60,0.00,0.00,48.55,44.95,3.60,B01LF4ZNII,new,1,Visa ending in 4242,Shipped,Delivered,03/05/2024,FREE Shipping,,,,Hydro Flask 32oz Wide Mouth Bottle
+112-3456789-0678901,03/22/2024,,USD,35.99,2.88,0.00,0.00,38.87,35.99,2.88,B07FKGX93C,new,1,Visa ending in 4242,Shipped,Delivered,03/24/2024,FREE Shipping,,,,Ring Light 10in with Tripod Stand
+112-3456789-0789012,04/05/2024,,USD,79.99,6.40,0.00,0.00,86.39,79.99,6.40,B07B4G465L,new,1,Visa ending in 4242,Shipped,Delivered,04/07/2024,FREE Shipping,,,,Logitech MX Master 3 Wireless Mouse
+112-3456789-0890123,04/12/2024,,USD,14.95,1.20,0.00,0.00,16.15,14.95,1.20,B08GY3Z7JR,new,3,Visa ending in 4242,Shipped,Delivered,04/14/2024,FREE Shipping,,,,Moleskine Classic Notebook Hard Cover
+112-3456789-0890123,04/12/2024,,USD,8.99,0.72,0.00,0.00,9.71,8.99,0.72,B09ABC1234,new,2,Visa ending in 4242,Shipped,Delivered,04/14/2024,FREE Shipping,,,,Pilot G2 Retractable Pens 10-Pack
+112-3456789-0901234,05/20/2024,,USD,54.99,4.40,0.00,0.00,59.39,54.99,4.40,B00E9M4788,new,1,Visa ending in 4242,Shipped,Delivered,05/22/2024,FREE Shipping,,,,Optimum Nutrition Gold Standard Whey Protein
+112-3456789-1012345,06/15/2024,,USD,42.99,3.44,0.00,0.00,46.43,42.99,3.44,B09BBBMRQP,new,1,Visa ending in 4242,Shipped,Delivered,06/17/2024,FREE Shipping,,,,Portable Charger 26800mAh Power Bank`;
+
+  const ccCSV=`Transaction Date,Post Date,Description,Category,Type,Amount
+01/16/2024,01/17/2024,AMAZON.COM*112-3456789-01 AMZN.COM/BILL WA,Shopping,Sale,45.99
+01/19/2024,01/20/2024,AMAZON.COM*1123456789023 AMZN.COM/BILL WA,Shopping,Sale,45.98
+02/02/2024,02/03/2024,AMAZON MKTPL*RT2PQ AMZN.COM/BILL WA,Shopping,Sale,24.99
+02/15/2024,02/16/2024,AMAZON.COM*0456789 AMZN.COM/BILL WA,Shopping,Sale,89.99
+03/04/2024,03/05/2024,AMAZON.COM*M3K9Q AMZN.COM/BILL WA,Shopping,Sale,44.95
+03/23/2024,03/24/2024,AMAZON.COM*0678901 AMZN.COM/BILL WA,Shopping,Sale,35.99
+04/06/2024,04/07/2024,AMAZON.COM*9ABC1 AMZN.COM/BILL WA,Shopping,Sale,79.99
+04/13/2024,04/14/2024,AMAZON.COM*0890123 AMZN.COM/BILL WA,Shopping,Sale,23.93
+05/21/2024,05/22/2024,AMAZON.COM*1012345 AMZN.COM/BILL WA,Shopping,Sale,54.99
+06/16/2024,06/17/2024,AMAZON.COM*1234567 AMZN.COM/BILL WA,Shopping,Sale,42.99
+02/01/2024,02/02/2024,AMAZON PRIME*MEMBERSHIP AMZN.COM/BILL,Subscriptions,Sale,14.99
+05/15/2024,05/16/2024,AMAZON WEB SERVICES AWS.AMAZON.COM,Technology,Sale,7.23
+04/28/2024,04/29/2024,STARBUCKS #08542,Food & Drink,Sale,12.47`;
+
+  const amzRows=parseCSV(amzCSV);
+  const ccRows=parseCSV(ccCSV);
+  const fmt=detectFmt(ccRows);
+  S.ccFmt=FMT_NAMES[fmt];
+  S.amazon=normAmazon(amzRows);
+  S.amazon.forEach(o=>{ if(!o.status) o.status='business'; });
+  // demo: mark keyboard as reimbursed
+  const kbd=S.amazon.find(o=>o.title.toLowerCase().includes('keyboard'));
+  if(kbd) kbd.status='reimbursed';
+  S.cc=normCC(ccRows,fmt);
+  setDropDone('dz-amz','di-amz','dt-amz','sample_amazon_business.csv — '+S.amazon.length+' orders');
+  setDropDone('dz-cc','di-cc','dt-cc','sample_chase_statement.csv — '+S.cc.length+' transactions');
+  document.getElementById('ds-cc').textContent='Detected format: '+S.ccFmt;
+  runMatch();
+}
+
+/* ── Exports ── */
+function toCSV(rows){
+  if(!rows.length) return '';
+  const hdrs=Object.keys(rows[0]);
+  return [hdrs.join(','),...rows.map(r=>hdrs.map(h=>{
+    const v=String(r[h]===undefined?'':r[h]).replace(/"/g,'""');
+    return v.includes(',')||v.includes('"')||v.includes('\n')?`"${v}"`:v;
+  }).join(','))].join('\n');
+}
+function dl(filename,csv){
+  const a=Object.assign(document.createElement('a'),{
+    href:URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),
+    download:filename
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+function exportExpenses(){
+  const rows=[
+    ...S.matches.map(m=>({
+      order_id:m.amazon.orderId, order_date:m.amazon.date, product:m.amazon.title,
+      category:m.amazon.category, amount:m.amazon.amount.toFixed(2), status:m.amazon.status,
+      cc_date:m.cc.date, cc_description:m.cc.description, cc_amount:m.cc.amount.toFixed(2),
+      match_confidence:m.confidence, match_type:m.matchType
+    })),
+    ...S.unmatchedA.map(o=>({
+      order_id:o.orderId, order_date:o.date, product:o.title,
+      category:o.category, amount:o.amount.toFixed(2), status:o.status,
+      cc_date:'', cc_description:'UNMATCHED', cc_amount:'',
+      match_confidence:'', match_type:''
+    }))
+  ];
+  dl('reviewledger_expenses.csv', toCSV(rows));
+}
+function exportTax(){
+  const allExp=[...S.matches.map(m=>m.amazon),...S.unmatchedA];
+  const bizAmt =allExp.filter(o=>o.status==='business').reduce((s,o)=>s+o.amount,0);
+  const reimbAmt=allExp.filter(o=>o.status==='reimbursed').reduce((s,o)=>s+o.amount,0);
+  const incTotal=S.income.reduce((s,e)=>s+e.amount,0);
+  const rows=[
+    {section:'INCOME',  item:'Gross review income',              amount:incTotal.toFixed(2), notes:''},
+    ...S.income.map(e=>({section:'income_detail', item:e.date+' | '+e.source+' | '+e.type, amount:e.amount.toFixed(2), notes:e.notes})),
+    {section:'EXPENSES',item:'Business expenses (deductible)',   amount:bizAmt.toFixed(2),   notes:'Purchases flagged Business expense'},
+    {section:'EXPENSES',item:'Reimbursed purchases (excluded)',  amount:reimbAmt.toFixed(2), notes:'Not deductible'},
+    {section:'NET',     item:'Schedule C estimated net profit',  amount:(incTotal-bizAmt).toFixed(2), notes:'Gross income - Business expenses'},
+  ];
+  dl('reviewledger_tax_summary.csv', toCSV(rows));
+}
+
+/* ── Init ── */
+loadIncome();
+</script>
+</body>
+</html>
