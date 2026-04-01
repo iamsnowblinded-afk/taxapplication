@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewLedger — How It Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --header-bg: #182B22;
+      --border: #E4E1D8;
+      --border-strong: #C9C5BB;
+      --text: #1C1917;
+      --text-muted: #78716C;
+      --text-subtle: #A8A29E;
+      --accent: #16A34A;
+      --accent-hover: #15803D;
+      --accent-light: #DCFCE7;
+      --accent-text: #14532D;
+      --amber-light: #FEF3C7;
+      --amber-text: #92400E;
+      --red-light: #FEE2E2;
+      --red-text: #991B1B;
+      --blue-light: #DBEAFE;
+      --blue-text: #1E40AF;
+      --radius: 10px;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Landing header ── */
+    .site-header {
+      background: var(--header-bg);
+      padding: 1.25rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-mark { width: 30px; height: 30px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .logo-name { font-family: 'Fraunces', serif; font-size: 18px; color: #FFF; }
+    .logo-tag { font-size: 11px; color: rgba(255,255,255,0.32); }
+    .cta-link { background: var(--accent); color: #FFF; text-decoration: none; padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 500; transition: background 0.12s; }
+    .cta-link:hover { background: var(--accent-hover); }
+
+    /* ── Hero ── */
+    .hero { text-align: center; padding: 4rem 1.5rem 3rem; max-width: 640px; margin: 0 auto; }
+    .hero-eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 500; margin-bottom: 16px; }
+    .hero-title { font-family: 'Fraunces', serif; font-size: 40px; line-height: 1.15; color: var(--text); letter-spacing: -0.5px; margin-bottom: 16px; }
+    .hero-title em { font-style: italic; color: var(--accent); }
+    .hero-sub { font-size: 16px; color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; }
+    .hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-hero { padding: 11px 22px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; font-family: 'Outfit', sans-serif; transition: all 0.12s; border: none; cursor: pointer; }
+    .btn-hero-primary { background: var(--accent); color: #FFF; }
+    .btn-hero-primary:hover { background: var(--accent-hover); }
+    .btn-hero-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-hero-secondary:hover { background: var(--border); }
+
+    /* ── Demo stage ── */
+    .demo-wrap { max-width: 960px; margin: 0 auto 4rem; padding: 0 1.5rem; }
+    .demo-label { text-align: center; font-size: 12px; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+
+    /* browser chrome */
+    .browser {
+      background: #E8E6E0;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18), 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .browser-bar {
+      background: #D4D1C9;
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .browser-dots { display: flex; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28C840; }
+    .browser-url {
+      flex: 1; background: #FFF; border-radius: 6px;
+      padding: 4px 12px; font-size: 12px; color: #555;
+      font-family: 'JetBrains Mono', monospace;
+      text-align: center;
+    }
+
+    /* app shell inside browser */
+    .app-shell { background: var(--bg); min-height: 500px; overflow: hidden; position: relative; }
+    .app-header {
+      background: var(--header-bg);
+      height: 52px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem;
+    }
+    .app-logo { display: flex; align-items: center; gap: 8px; }
+    .app-logo-mark { width: 26px; height: 26px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .app-logo-name { font-family: 'Fraunces', serif; font-size: 16px; color: #FFF; }
+    .app-nav { display: flex; gap: 2px; }
+    .app-nav-btn {
+      background: none; border: none; padding: 5px 12px; border-radius: 5px;
+      font-size: 12px; color: rgba(255,255,255,0.45); font-family: 'Outfit', sans-serif;
+    }
+    .app-nav-btn.active { background: rgba(255,255,255,0.11); color: #FFF; font-weight: 500; }
+
+    .app-body { padding: 1.5rem; }
+    .app-title { font-family: 'Fraunces', serif; font-size: 19px; margin-bottom: 4px; }
+    .app-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+    /* Screens */
+    .screen { display: none; animation: fadeScreen 0.4s ease; }
+    .screen.visible { display: block; }
+    @keyframes fadeScreen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Upload screen */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .drop-box {
+      background: var(--surface); border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius); padding: 1.5rem 1rem; text-align: center;
+      transition: all 0.3s;
+    }
+    .drop-box.lit { border-color: var(--accent); background: #F0FFF4; border-style: solid; }
+    .drop-icon { font-size: 22px; margin-bottom: 6px; }
+    .drop-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .drop-sub { font-size: 11px; color: var(--text-muted); }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(5,1fr);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .stats-row.show { opacity: 1; }
+    .sc { padding: .7rem .5rem; text-align: center; border-right: 1px solid var(--border); }
+    .sc:last-child { border-right: none; }
+    .sc-num { font-size: 18px; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+    .sc-lbl { font-size: 10px; color: var(--text-muted); }
+
+    /* Expenses screen */
+    .tbl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .tbl-head { display: grid; grid-template-columns: 90px 1fr 90px 80px 90px 80px 80px; gap: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 6px 10px; }
+    .th { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); }
+    .tbl-row { display: grid; grid-template-columns: 90px 1fr 90px 80px 90px 80px 80px; gap: 0; padding: 9px 10px; border-bottom: 1px solid var(--border); align-items: center; transition: background 0.2s; }
+    .tbl-row:last-child { border-bottom: none; }
+    .tbl-row.hl { background: #F0FFF4; }
+    .tc { font-size: 12px; }
+    .tc-mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .tc-muted { color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 500; white-space: nowrap; }
+    .b-green  { background: var(--accent-light); color: var(--accent-text); }
+    .b-amber  { background: var(--amber-light); color: var(--amber-text); }
+    .b-gray   { background: #F3F2EF; color: #57534E; }
+    .b-blue   { background: var(--blue-light); color: var(--blue-text); }
+    .status-sel { font-size: 11px; border: 1px solid var(--border); border-radius: 5px; padding: 3px 5px; background: var(--surface); color: var(--text); font-family: 'Outfit', sans-serif; }
+    .chips-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .chip { border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 3px 10px; font-size: 11px; color: var(--text-muted); }
+    .chip.on { background: var(--text); color: #FFF; border-color: transparent; }
+
+    /* Income screen */
+    .inc-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 12px; }
+    .field-lbl { font-size: 10px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; margin-bottom: 3px; }
+    .field-val { font-size: 12px; border: 1px solid var(--border-strong); border-radius: 5px; padding: 5px 8px; background: var(--surface); color: var(--text); }
+    .field-val.typing { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,163,74,0.1); }
+    .metric-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+    .metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem 1rem; }
+    .metric-lbl { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .metric-val { font-size: 20px; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+    .metric-green .metric-val { color: #15803D; }
+
+    /* Tax screen */
+    .tax-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tax-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .tax-lbl { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; }
+    .tax-val { font-size: 22px; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+    .tax-val.green { color: #15803D; }
+    .tax-val.red   { color: #B91C1C; }
+    .tax-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .small-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .small-card-head { font-size: 11px; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .mini-row { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 11px; }
+    .mini-row:last-child { border-bottom: none; }
+    .mini-val { font-family: 'JetBrains Mono', monospace; }
+
+    /* Cursor */
+    .cursor {
+      width: 20px; height: 20px;
+      background: rgba(22,163,74,0.85);
+      border-radius: 50%;
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+      transition: left 0.6s cubic-bezier(0.25,0.1,0.25,1), top 0.6s cubic-bezier(0.25,0.1,0.25,1);
+      z-index: 50;
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.25);
+    }
+    .cursor::after {
+      content: '';
+      position: absolute; inset: -3px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(22,163,74,0.4);
+    }
+    .cursor.clicking { transform: translate(-50%,-50%) scale(0.75); transition: left 0.6s cubic-bezier(0.25,0.1,0.25,1), top 0.6s cubic-bezier(0.25,0.1,0.25,1), transform 0.1s; }
+
+    /* Progress dots */
+    .progress { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.5rem; }
+    .pdot { width: 8px; height: 8px; border-radius: 99px; background: var(--border-strong); transition: all 0.3s; }
+    .pdot.on { background: var(--accent); width: 24px; }
+
+    /* Step caption */
+    .caption-wrap { text-align: center; margin-top: 18px; min-height: 56px; }
+    .caption-step { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); font-weight: 500; margin-bottom: 4px; }
+    .caption-text { font-size: 15px; color: var(--text); line-height: 1.5; }
+
+    /* Features section */
+    .features { max-width: 900px; margin: 0 auto 4rem; padding: 0 1.5rem; }
+    .features-title { font-family: 'Fraunces', serif; font-size: 28px; text-align: center; margin-bottom: 2rem; letter-spacing: -0.3px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .feat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+    .feat-icon { font-size: 24px; margin-bottom: 10px; }
+    .feat-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .feat-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    /* Final CTA */
+    .final-cta { text-align: center; padding: 3rem 1.5rem 5rem; }
+    .final-cta h2 { font-family: 'Fraunces', serif; font-size: 30px; margin-bottom: 12px; letter-spacing: -0.3px; }
+    .final-cta p { font-size: 15px; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    footer { text-align: center; padding: 1.5rem; font-size: 12px; color: var(--text-subtle); border-top: 1px solid var(--border); }
+
+    @media (max-width: 700px) {
+      .feat-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 28px; }
+      .upload-grid, .tbl-head, .tbl-row { grid-template-columns: 1fr; }
+      .tax-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="index.html">
+    <div class="logo-mark">📒</div>
+    <div>
+      <div class="logo-name">ReviewLedger</div>
+      <div class="logo-tag">Amazon review business tracker</div>
+    </div>
+  </a>
+  <a class="cta-link" href="index.html">Open the app →</a>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow">Interactive demo</div>
+  <h1 class="hero-title">Your review business, <em>finally</em> organized</h1>
+  <p class="hero-sub">Import your Amazon Business orders and credit card statement. ReviewLedger matches them automatically, flags expenses, tracks review income, and generates a clean tax summary — all in your browser.</p>
+  <div class="hero-btns">
+    <a class="btn-hero btn-hero-primary" href="index.html">Try it free →</a>
+    <button class="btn-hero btn-hero-secondary" onclick="replay()">Replay demo ↺</button>
+  </div>
+</div>
+
+<!-- Demo -->
+<div class="demo-wrap">
+  <div class="demo-label">Watch the 4-step walkthrough</div>
+
+  <!-- Progress -->
+  <div class="progress">
+    <div class="pdot on"  id="pd0"></div>
+    <div class="pdot"     id="pd1"></div>
+    <div class="pdot"     id="pd2"></div>
+    <div class="pdot"     id="pd3"></div>
+  </div>
+
+  <!-- Browser mock -->
+  <div class="browser">
+    <div class="browser-bar">
+      <div class="browser-dots">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <div class="browser-url" id="browser-url">reviewledger.app</div>
+    </div>
+
+    <div class="app-shell">
+
+      <!-- App header -->
+      <div class="app-header">
+        <div class="app-logo">
+          <div class="app-logo-mark">📒</div>
+          <div class="app-logo-name">ReviewLedger</div>
+        </div>
+        <div class="app-nav">
+          <div class="app-nav-btn active" id="anb-import">Import</div>
+          <div class="app-nav-btn" id="anb-expenses">Expenses</div>
+          <div class="app-nav-btn" id="anb-income">Review income</div>
+          <div class="app-nav-btn" id="anb-tax">Tax report</div>
+        </div>
+      </div>
+
+      <!-- Cursor -->
+      <div class="cursor" id="cursor"></div>
+
+      <!-- ── Screen 0: Import ── -->
+      <div class="screen visible app-body" id="scr-import">
+        <div class="app-title">Import your data</div>
+        <div class="app-sub">Upload your Amazon Business order export and credit card statement.</div>
+
+        <div class="upload-grid">
+          <div class="drop-box" id="db-amz">
+            <div class="drop-icon" id="di-amz">📦</div>
+            <div class="drop-title" id="dt-amz">Amazon Business CSV</div>
+            <div class="drop-sub">Order History Report</div>
+          </div>
+          <div class="drop-box" id="db-cc">
+            <div class="drop-icon" id="di-cc">💳</div>
+            <div class="drop-title" id="dt-cc">Credit Card Statement</div>
+            <div class="drop-sub">Chase · Amex · Capital One · BofA</div>
+          </div>
+        </div>
+
+        <div class="stats-row" id="stats-row" style="margin-top:12px;">
+          <div class="sc"><div class="sc-num" id="sc-orders">0</div><div class="sc-lbl">Orders</div></div>
+          <div class="sc"><div class="sc-num" id="sc-cc">0</div><div class="sc-lbl">CC transactions</div></div>
+          <div class="sc"><div class="sc-num" id="sc-match">0</div><div class="sc-lbl">Matched</div></div>
+          <div class="sc"><div class="sc-num" id="sc-spend">$0</div><div class="sc-lbl">Total spend</div></div>
+          <div class="sc"><div class="sc-num">Chase</div><div class="sc-lbl">CC format</div></div>
+        </div>
+      </div>
+
+      <!-- ── Screen 1: Expenses ── -->
+      <div class="screen app-body" id="scr-expenses">
+        <div class="app-title">Expenses</div>
+        <div class="app-sub">Flag each purchase: business expense, reimbursed, or personal.</div>
+
+        <div class="chips-row">
+          <div class="chip on">All</div>
+          <div class="chip">Business expense</div>
+          <div class="chip">Reimbursed</div>
+          <div class="chip">Personal</div>
+        </div>
+
+        <div class="tbl-card">
+          <div class="tbl-head">
+            <div class="th">Date</div>
+            <div class="th">Product</div>
+            <div class="th">Amount</div>
+            <div class="th">CC match</div>
+            <div class="th">Confidence</div>
+            <div class="th">Category</div>
+            <div class="th">Status</div>
+          </div>
+
+          <div class="tbl-row" id="tr0">
+            <div class="tc tc-mono">01/15/24</div>
+            <div class="tc tc-muted" style="max-width:160px;">Wireless BT Headphones</div>
+            <div class="tc tc-mono">$45.99</div>
+            <div class="tc tc-muted" style="font-size:10px;">AMAZON.COM*112-34</div>
+            <div class="tc"><span class="badge b-green">Order ID</span></div>
+            <div class="tc tc-muted" style="font-size:11px;">Electronics</div>
+            <div class="tc"><select class="status-sel"><option>Business expense</option></select></div>
+          </div>
+
+          <div class="tbl-row" id="tr1">
+            <div class="tc tc-mono">01/18/24</div>
+            <div class="tc tc-muted" style="max-width:160px;">Anker USB-C Hub (+1 more)</div>
+            <div class="tc tc-mono">$45.98</div>
+            <div class="tc tc-muted" style="font-size:10px;">AMAZON.COM*11234</div>
+            <div class="tc"><span class="badge b-green">Order ID</span></div>
+            <div class="tc tc-muted" style="font-size:11px;">Electronics</div>
+            <div class="tc"><select class="status-sel"><option>Business expense</option></select></div>
+          </div>
+
+          <div class="tbl-row" id="tr2">
+            <div class="tc tc-mono">02/14/24</div>
+            <div class="tc tc-muted" style="max-width:160px;">Keychron K2 Keyboard</div>
+            <div class="tc tc-mono">$89.99</div>
+            <div class="tc tc-muted" style="font-size:10px;">AMAZON.COM*0456789</div>
+            <div class="tc"><span class="badge b-green">Order ID</span></div>
+            <div class="tc tc-muted" style="font-size:11px;">Electronics</div>
+            <div class="tc"><select class="status-sel" id="tr2-sel"><option>Business expense</option><option>Reimbursed</option><option>Personal</option></select></div>
+          </div>
+
+          <div class="tbl-row" id="tr3">
+            <div class="tc tc-mono">04/12/24</div>
+            <div class="tc tc-muted" style="max-width:160px;">Moleskine Notebook (+1)</div>
+            <div class="tc tc-mono">$23.94</div>
+            <div class="tc tc-muted" style="font-size:10px;">AMAZON.COM*0890123</div>
+            <div class="tc"><span class="badge b-amber">Amount + date</span></div>
+            <div class="tc tc-muted" style="font-size:11px;">Office Supplies</div>
+            <div class="tc"><select class="status-sel"><option>Business expense</option></select></div>
+          </div>
+
+          <div class="tbl-row" id="tr4">
+            <div class="tc tc-mono">05/20/24</div>
+            <div class="tc tc-muted" style="max-width:160px;">Protein Powder Vanilla</div>
+            <div class="tc tc-mono">$54.99</div>
+            <div class="tc tc-muted" style="font-size:10px;">AMAZON.COM*1012345</div>
+            <div class="tc"><span class="badge b-green">Order ID</span></div>
+            <div class="tc tc-muted" style="font-size:11px;">Health &amp; Beauty</div>
+            <div class="tc"><select class="status-sel" id="tr4-sel"><option>Business expense</option><option selected>Personal</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Screen 2: Income ── -->
+      <div class="screen app-body" id="scr-income">
+        <div class="app-title">Review income</div>
+        <div class="app-sub">Log gift cards, cash, and free products received for reviews.</div>
+
+        <div class="inc-form">
+          <div>
+            <div class="field-lbl">Date</div>
+            <div class="field-val" id="inc-date-field">2024-01-20</div>
+          </div>
+          <div>
+            <div class="field-lbl">Source</div>
+            <div class="field-val" id="inc-src-field"></div>
+          </div>
+          <div>
+            <div class="field-lbl">Type</div>
+            <div class="field-val">Amazon Gift Card</div>
+          </div>
+          <div>
+            <div class="field-lbl">Amount</div>
+            <div class="field-val" id="inc-amt-field"></div>
+          </div>
+          <div>
+            <div class="field-lbl">Notes</div>
+            <div class="field-val" id="inc-notes-field"></div>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <div style="background:var(--accent);color:#fff;font-size:12px;padding:6px 12px;border-radius:6px;font-weight:500;">+ Add entry</div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric metric-green">
+            <div class="metric-lbl">Total review income</div>
+            <div class="metric-val" id="inc-total-disp">$0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Gift cards &amp; cash</div>
+            <div class="metric-val" id="inc-cash-disp">$0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Free products (FMV)</div>
+            <div class="metric-val" id="inc-fmv-disp">$0.00</div>
+          </div>
+        </div>
+
+        <div class="tbl-card">
+          <div style="display:grid;grid-template-columns:90px 1fr 110px 1fr 70px 30px;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--border);">
+            <div class="th">Date</div><div class="th">Source</div><div class="th">Type</div><div class="th">Notes</div><div class="th" style="text-align:right;">Amount</div><div></div>
+          </div>
+          <div id="inc-tbl-body">
+            <div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:13px;" id="inc-empty">No income logged yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Screen 3: Tax ── -->
+      <div class="screen app-body" id="scr-tax">
+        <div class="app-title">Tax report</div>
+        <div class="app-sub">Schedule C summary · Income vs. deductible business expenses</div>
+
+        <div class="tax-grid">
+          <div class="tax-card">
+            <div class="tax-lbl">Gross review income</div>
+            <div class="tax-val green" id="tx-inc-val">$0.00</div>
+          </div>
+          <div class="tax-card">
+            <div class="tax-lbl">Business expenses (deductible)</div>
+            <div class="tax-val red" id="tx-exp-val">$0.00</div>
+          </div>
+          <div class="tax-card">
+            <div class="tax-lbl">Reimbursed purchases</div>
+            <div class="tax-val" id="tx-reimb-val">$0.00</div>
+          </div>
+          <div class="tax-card" style="border-color:var(--accent);">
+            <div class="tax-lbl">Estimated Schedule C net</div>
+            <div class="tax-val" id="tx-net-val" style="color:var(--accent);">$0.00</div>
+          </div>
+        </div>
+
+        <div class="tax-3">
+          <div class="small-card">
+            <div class="small-card-head">By quarter</div>
+            <div class="mini-row"><span>Q1 2024</span><span class="mini-val" style="color:var(--accent);" id="q1-val">$0</span></div>
+            <div class="mini-row"><span>Q2 2024</span><span class="mini-val" style="color:var(--accent);" id="q2-val">$0</span></div>
+          </div>
+          <div class="small-card">
+            <div class="small-card-head">By category</div>
+            <div class="mini-row"><span>Electronics</span><span class="mini-val" id="cat-el">$0</span></div>
+            <div class="mini-row"><span>Office Supplies</span><span class="mini-val" id="cat-of">$0</span></div>
+            <div class="mini-row"><span>Health &amp; Beauty</span><span class="mini-val" id="cat-hb">$0</span></div>
+          </div>
+          <div class="small-card">
+            <div class="small-card-head">Income by type</div>
+            <div class="mini-row"><span>Amazon Gift Card</span><span class="mini-val" style="color:var(--accent);" id="it-gc">$0</span></div>
+            <div class="mini-row"><span>Cash / PayPal</span><span class="mini-val" style="color:var(--accent);" id="it-pp">$0</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /app-shell -->
+  </div><!-- /browser -->
+
+  <!-- Caption -->
+  <div class="caption-wrap">
+    <div class="caption-step" id="cap-step">Step 1 of 4</div>
+    <div class="caption-text" id="cap-text">Upload your Amazon Business order history and credit card statement — formats like Chase, Amex, and Capital One are detected automatically.</div>
+  </div>
+</div><!-- /demo-wrap -->
+
+<!-- Features -->
+<div class="features">
+  <div class="features-title">Everything your review business needs</div>
+  <div class="feat-grid">
+    <div class="feat">
+      <div class="feat-icon">🔗</div>
+      <div class="feat-title">Smart order matching</div>
+      <div class="feat-text">Automatically links Amazon orders to credit card charges using order IDs, amount, and date proximity — with confidence scores for each match.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🏷️</div>
+      <div class="feat-title">Expense classification</div>
+      <div class="feat-text">Flag each purchase as a deductible business expense, reimbursed (wash), or personal. Auto-categorizes by product type for Schedule C.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">💰</div>
+      <div class="feat-title">Review income tracking</div>
+      <div class="feat-text">Log Amazon gift cards, cash payments, PayPal, and free product fair-market values received as compensation for reviews.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Quarterly tax report</div>
+      <div class="feat-text">See gross income vs. deductible expenses broken down by quarter and category. Export a clean CSV for your accountant or tax software.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🏦</div>
+      <div class="feat-title">Multi-bank support</div>
+      <div class="feat-text">Auto-detects Chase, Amex, Capital One, Bank of America, and Discover statement formats — no configuration needed.</div>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-title">100% private</div>
+      <div class="feat-text">Everything runs in your browser. No account, no server, no data uploads. Income entries save locally to your device only.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Final CTA -->
+<div class="final-cta">
+  <h2>Ready to get organized?</h2>
+  <p>Import your first statement and see your matches in under a minute.</p>
+  <a class="btn-hero btn-hero-primary" href="index.html">Open ReviewLedger →</a>
+</div>
+
+<footer>ReviewLedger · All data stays in your browser · Built for Amazon product review businesses</footer>
+
+<script>
+/* ── Demo animation engine ── */
+
+const cursor   = document.getElementById('cursor');
+const appShell = document.querySelector('.app-shell');
+
+function getPos(el) {
+  const sr = appShell.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  return {
+    x: er.left - sr.left + er.width/2,
+    y: er.top  - sr.top  + er.height/2
+  };
+}
+
+function moveTo(el, cb, delay=600) {
+  const p = getPos(el);
+  cursor.style.left = p.x+'px';
+  cursor.style.top  = p.y+'px';
+  setTimeout(cb||function(){}, delay);
+}
+
+function click(el, cb, delay=300) {
+  const p = getPos(el);
+  cursor.style.left = p.x+'px';
+  cursor.style.top  = p.y+'px';
+  setTimeout(()=>{
+    cursor.classList.add('clicking');
+    setTimeout(()=>{ cursor.classList.remove('clicking'); if(cb) cb(); }, 150);
+  }, delay);
+}
+
+function wait(ms, cb) { setTimeout(cb, ms); }
+
+function setNavActive(id) {
+  ['anb-import','anb-expenses','anb-income','anb-tax'].forEach(i=>{
+    document.getElementById(i).classList.toggle('active', i===id);
+  });
+}
+
+function showScreen(id) {
+  ['scr-import','scr-expenses','scr-income','scr-tax'].forEach(s=>{
+    document.getElementById(s).classList.toggle('visible', s===id);
+  });
+}
+
+function setProgress(n) {
+  [0,1,2,3].forEach(i=>{
+    const el=document.getElementById('pd'+i);
+    el.classList.toggle('on', i===n);
+  });
+}
+
+function setCaption(step, text) {
+  document.getElementById('cap-step').textContent = 'Step '+(step+1)+' of 4';
+  document.getElementById('cap-text').textContent = text;
+}
+
+/* ── Typewriter ── */
+function typeInto(el, text, speed, cb) {
+  el.textContent=''; el.classList.add('typing');
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent+=text[i++];
+    if(i>=text.length){ clearInterval(t); el.classList.remove('typing'); if(cb)cb(); }
+  }, speed);
+}
+
+/* ── Counter ── */
+function countUp(el, target, prefix, duration) {
+  let cur=0; const step=Math.ceil(target/40);
+  const t=setInterval(()=>{
+    cur=Math.min(cur+step, target);
+    el.textContent=prefix+cur;
+    if(cur>=target) clearInterval(t);
+  }, duration/40);
+}
+
+function countUpDollar(el, target, duration) {
+  let cur=0;
+  const t=setInterval(()=>{
+    cur=Math.min(cur+target/40, target);
+    el.textContent='$'+cur.toFixed(2);
+    if(cur>=target) clearInterval(t);
+  }, duration/40);
+}
+
+let demoTimer=null;
+function clearDemo() { if(demoTimer) { clearTimeout(demoTimer); demoTimer=null; } }
+
+/* ── Master demo sequence ── */
+function runDemo() {
+  clearDemo();
+  resetDemo();
+  let t=0;
+
+  function after(delay, fn) {
+    t+=delay;
+    demoTimer=setTimeout(fn, t);
+  }
+
+  /* ═══════════════════════════════
+     STEP 0 — Import
+  ═══════════════════════════════ */
+  setProgress(0);
+  setCaption(0, 'Upload your Amazon Business order history and credit card statement — formats like Chase, Amex, and Capital One are detected automatically.');
+  setNavActive('anb-import');
+  showScreen('scr-import');
+  cursor.style.left='50%'; cursor.style.top='30%';
+
+  after(800, ()=>{ moveTo(document.getElementById('db-amz')); });
+  after(700, ()=>{
+    click(document.getElementById('db-amz'), ()=>{
+      const dz=document.getElementById('db-amz');
+      dz.classList.add('lit');
+      document.getElementById('di-amz').textContent='✅';
+      document.getElementById('dt-amz').textContent='amazon_orders.csv — 10 orders';
+    });
+  });
+  after(900, ()=>{ moveTo(document.getElementById('db-cc')); });
+  after(700, ()=>{
+    click(document.getElementById('db-cc'), ()=>{
+      document.getElementById('db-cc').classList.add('lit');
+      document.getElementById('di-cc').textContent='✅';
+      document.getElementById('dt-cc').textContent='chase_statement.csv — 13 transactions';
+    });
+  });
+  after(600, ()=>{
+    const sr=document.getElementById('stats-row');
+    sr.classList.add('show');
+    countUp(document.getElementById('sc-orders'), 10, '', 600);
+    countUp(document.getElementById('sc-cc'), 13, '', 600);
+    countUp(document.getElementById('sc-match'), 9, '', 600);
+    countUpDollar(document.getElementById('sc-spend'), 461.76, 600);
+  });
+
+  /* ═══════════════════════════════
+     STEP 1 — Expenses
+  ═══════════════════════════════ */
+  after(2800, ()=>{
+    setProgress(1);
+    setCaption(1, 'ReviewLedger matches each order to its credit card charge — using order IDs embedded in the bank description, or amount + date when the ID isn\'t present.');
+    setNavActive('anb-expenses');
+    showScreen('scr-expenses');
+    cursor.style.left='60%'; cursor.style.top='25%';
+  });
+
+  // Highlight row 0
+  after(1200, ()=>{
+    document.getElementById('tr0').classList.add('hl');
+    moveTo(document.getElementById('tr0'));
+  });
+  after(900, ()=>{ document.getElementById('tr0').classList.remove('hl'); });
+
+  // Highlight row 3 (amber)
+  after(600, ()=>{
+    document.getElementById('tr3').classList.add('hl');
+    moveTo(document.getElementById('tr3'));
+  });
+  after(900, ()=>{ document.getElementById('tr3').classList.remove('hl'); });
+
+  // Change keyboard to Reimbursed
+  after(700, ()=>{
+    moveTo(document.getElementById('tr2-sel'));
+    setCaption(1, 'Got reimbursed for the keyboard? Flip it to "Reimbursed" — it\'ll be excluded from your deductions automatically.');
+  });
+  after(800, ()=>{
+    click(document.getElementById('tr2-sel'), ()=>{
+      document.getElementById('tr2-sel').selectedIndex=1;
+    });
+  });
+
+  // Change protein to Personal
+  after(1000, ()=>{
+    moveTo(document.getElementById('tr4-sel'));
+    setCaption(1, 'Protein powder was a personal purchase? Mark it "Personal" — it won\'t affect your Schedule C at all.');
+  });
+  after(800, ()=>{
+    click(document.getElementById('tr4-sel'), ()=>{
+      document.getElementById('tr4-sel').selectedIndex=1;
+    });
+  });
+
+  /* ═══════════════════════════════
+     STEP 2 — Income
+  ═══════════════════════════════ */
+  after(2400, ()=>{
+    setProgress(2);
+    setCaption(2, 'Log every gift card, PayPal payment, or free product you received for writing reviews. This becomes your gross income on Schedule C.');
+    setNavActive('anb-income');
+    showScreen('scr-income');
+    cursor.style.left='30%'; cursor.style.top='30%';
+  });
+
+  const srcFld   = document.getElementById('inc-src-field');
+  const amtFld   = document.getElementById('inc-amt-field');
+  const notesFld = document.getElementById('inc-notes-field');
+
+  after(1000, ()=>{ moveTo(srcFld); typeInto(srcFld, 'Rebaid', 60); });
+  after(600,  ()=>{ moveTo(amtFld); typeInto(amtFld, '$25.00', 60); });
+  after(600,  ()=>{ moveTo(notesFld); typeInto(notesFld, 'ASIN B08N5WRWNW', 55); });
+
+  // "Click add" — show first entry
+  after(900, ()=>{
+    const entries=[
+      {date:'2024-01-20',src:'Rebaid',type:'Amazon Gift Card',notes:'ASIN B08N5WRWNW',amt:25.00},
+    ];
+    const tbody=document.getElementById('inc-tbl-body');
+    document.getElementById('inc-empty').style.display='none';
+    entries.forEach(e=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:90px 1fr 110px 1fr 70px 30px;padding:7px 10px;border-bottom:1px solid var(--border);font-size:11px;';
+      row.innerHTML=`<span>${e.date}</span><span>${e.src}</span><span><span class="badge b-blue">${e.type}</span></span><span style="color:var(--text-muted);">${e.notes}</span><span style="text-align:right;font-family:'JetBrains Mono',monospace;">$${e.amt.toFixed(2)}</span><span>✕</span>`;
+      tbody.appendChild(row);
+    });
+    srcFld.textContent=''; amtFld.textContent=''; notesFld.textContent='';
+    countUpDollar(document.getElementById('inc-total-disp'), 25, 400);
+    countUpDollar(document.getElementById('inc-cash-disp'),  25, 400);
+  });
+
+  // Add second entry
+  after(1000, ()=>{ moveTo(srcFld); typeInto(srcFld, 'Tomoson', 60); });
+  after(600,  ()=>{ moveTo(amtFld); typeInto(amtFld, '$40.00', 60); });
+  after(700, ()=>{
+    const tbody=document.getElementById('inc-tbl-body');
+    const row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:90px 1fr 110px 1fr 70px 30px;padding:7px 10px;border-bottom:1px solid var(--border);font-size:11px;';
+    row.innerHTML='<span>2024-02-05</span><span>Tomoson</span><span><span class="badge b-blue">Cash / PayPal</span></span><span style="color:var(--text-muted);">Campaign #2291</span><span style="text-align:right;font-family:\'JetBrains Mono\',monospace;">$40.00</span><span>✕</span>';
+    tbody.appendChild(row);
+    srcFld.textContent=''; amtFld.textContent='';
+    countUpDollar(document.getElementById('inc-total-disp'), 65, 400);
+    countUpDollar(document.getElementById('inc-cash-disp'),  65, 400);
+  });
+
+  /* ═══════════════════════════════
+     STEP 3 — Tax Report
+  ═══════════════════════════════ */
+  after(2200, ()=>{
+    setProgress(3);
+    setCaption(3, 'The tax report assembles everything: gross review income, deductible business expenses, reimbursed items, and an estimated Schedule C net — with a one-click CSV export for your accountant.');
+    setNavActive('anb-tax');
+    showScreen('scr-tax');
+    cursor.style.left='50%'; cursor.style.top='30%';
+  });
+
+  after(800, ()=>{
+    countUpDollar(document.getElementById('tx-inc-val'),   65.00, 700);
+    countUpDollar(document.getElementById('tx-exp-val'),  326.77, 700);
+    countUpDollar(document.getElementById('tx-reimb-val'), 89.99, 700);
+    const netEl=document.getElementById('tx-net-val');
+    setTimeout(()=>{
+      let cur=0; const target=261.77;
+      const iv=setInterval(()=>{
+        cur=Math.min(cur+target/40,target);
+        netEl.textContent='-$'+cur.toFixed(2);
+        netEl.style.color='#B91C1C';
+        if(cur>=target) clearInterval(iv);
+      }, 700/40);
+    }, 0);
+  });
+  after(900, ()=>{
+    countUpDollar(document.getElementById('q1-val'), 124.96, 500);
+    countUpDollar(document.getElementById('q2-val'), 201.81, 500);
+    countUpDollar(document.getElementById('cat-el'),  181.96, 500);
+    countUpDollar(document.getElementById('cat-of'),   23.94, 500);
+    countUpDollar(document.getElementById('cat-hb'),    0.00, 500);
+    countUpDollar(document.getElementById('it-gc'),  25.00, 500);
+    countUpDollar(document.getElementById('it-pp'),  40.00, 500);
+  });
+
+  // Loop
+  after(5000, ()=>{ runDemo(); });
+}
+
+function resetDemo() {
+  // Reset import
+  const dz1=document.getElementById('db-amz'); dz1.classList.remove('lit');
+  document.getElementById('di-amz').textContent='📦';
+  document.getElementById('dt-amz').textContent='Amazon Business CSV';
+  const dz2=document.getElementById('db-cc'); dz2.classList.remove('lit');
+  document.getElementById('di-cc').textContent='💳';
+  document.getElementById('dt-cc').textContent='Credit Card Statement';
+  document.getElementById('stats-row').classList.remove('show');
+  document.getElementById('sc-orders').textContent='0';
+  document.getElementById('sc-cc').textContent='0';
+  document.getElementById('sc-match').textContent='0';
+  document.getElementById('sc-spend').textContent='$0';
+  // Reset expenses
+  document.getElementById('tr2-sel').selectedIndex=0;
+  document.getElementById('tr4-sel').selectedIndex=1;
+  ['tr0','tr1','tr2','tr3','tr4'].forEach(id=>document.getElementById(id).classList.remove('hl'));
+  // Reset income
+  document.getElementById('inc-src-field').textContent='';
+  document.getElementById('inc-amt-field').textContent='';
+  document.getElementById('inc-notes-field').textContent='';
+  document.getElementById('inc-total-disp').textContent='$0.00';
+  document.getElementById('inc-cash-disp').textContent='$0.00';
+  document.getElementById('inc-fmv-disp').textContent='$0.00';
+  document.getElementById('inc-empty').style.display='';
+  const tbody=document.getElementById('inc-tbl-body');
+  if(tbody) while(tbody.children.length>1) tbody.removeChild(tbody.lastChild);
+  // Reset tax
+  ['tx-inc-val','tx-exp-val','tx-reimb-val'].forEach(id=>document.getElementById(id).textContent='$0.00');
+  document.getElementById('tx-net-val').textContent='$0.00';
+  document.getElementById('tx-net-val').style.color='var(--accent)';
+  ['q1-val','q2-val','cat-el','cat-of','cat-hb','it-gc','it-pp'].forEach(id=>document.getElementById(id).textContent='$0');
+}
+
+function replay() { runDemo(); }
+
+// Start after fonts load
+window.addEventListener('load', ()=>{ setTimeout(runDemo, 600); });
+</script>
+</body>
+</html>
